@@ -1,0 +1,4 @@
+interface:
+  display_name: "Box-pet 角色制作"
+  short_description: "按金发猫耳少女与银花的画风制作四动作像素宠物，交付透明图集和驱动导入包"
+  default_prompt: "用 $box-pet 把我上传的图片做成 Box-pet 角色，生成待机、行走、睡觉和互动。"
