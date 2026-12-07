@@ -1,4 +1,4 @@
-"""Place the source, one native pose and the two style anchors on a review sheet."""
+"""Compare one native pose to its source and the Box-pet style examples."""
 
 import argparse
 from pathlib import Path
@@ -7,9 +7,26 @@ from PIL import Image, ImageDraw, ImageOps
 
 
 BODY_TYPE_REFERENCES = {
-    "slender": (("Frost Horn", "slender-frost.png"), ("Taro Mint", "slender-taro.png")),
-    "compact": (("Silverflower", "compact-silver.png"), ("Golden Cat", "compact-golden.png")),
+    "slender": ("tall-examples.png", ("Frost Horn", "Taro Mint", "Silver Fluff", "Gray Beret", "Rain Window")),
+    "compact": ("short-examples.png", ("Silverflower", "Golden Cat", "Silver Fluff", "Gray Beret", "Rain Window")),
 }
+
+
+def reference_poses(assets, body_type):
+    if body_type is None:
+        for label, filename in (("Golden Cat", "golden-cat.png"), ("Silverflower", "silverflower.png")):
+            with Image.open(assets / filename) as source:
+                yield label, source.crop((0, 0, 48, 48)).convert("RGBA")
+        return
+
+    filename, labels = BODY_TYPE_REFERENCES[body_type]
+    cell = 192
+    with Image.open(assets / "body-types" / filename) as reference:
+        if reference.size != (4 * cell, len(labels) * cell):
+            raise ValueError(f"Invalid style sheet dimensions: {filename}")
+        for row, label in enumerate(labels):
+            stand = reference.crop((0, row * cell, cell, (row + 1) * cell))
+            yield label, stand.resize((48, 48), Image.Resampling.NEAREST).convert("RGBA")
 
 
 def review(source, pose, output, body_type=None):
@@ -25,25 +42,13 @@ def review(source, pose, output, body_type=None):
             raise ValueError("The pose needs visible pixels with hard transparency.")
         if alpha.getextrema() != (0, 255):
             raise ValueError("The pose needs a transparent background.")
-        sheet = Image.new("RGB", (1080, 510), "#30303a")
+        samples = [("Candidate", frame), *reference_poses(assets, body_type)]
+        sheet = Image.new("RGB", (480 + 200 * len(samples), 510), "#30303a")
         draw = ImageDraw.Draw(sheet)
         ref = ImageOps.contain(ImageOps.exif_transpose(original).convert("RGBA"), (452, 438))
         sheet.paste(ref, (12 + (452 - ref.width) // 2, 40 + (438 - ref.height) // 2), ref)
         draw.text((12, 12), "Character source", fill="white")
-        if body_type:
-            samples = [(f"{body_type.title()}: {name}", assets / "body-types" / file)
-                       for name, file in BODY_TYPE_REFERENCES[body_type]]
-        else:
-            samples = [("Style: Golden Cat", assets / "golden-cat.png"),
-                       ("Style: Silverflower", assets / "silverflower.png")]
-        for i, (label, filename) in enumerate([("Candidate", None), *samples]):
-            tile = frame
-            if filename:
-                with Image.open(filename) as sample:
-                    if body_type:
-                        tile = sample.resize((48, 48), Image.Resampling.NEAREST).convert("RGBA")
-                    else:
-                        tile = sample.crop((0, 0, 48, 48)).convert("RGBA")
+        for i, (label, tile) in enumerate(samples):
             x = 472 + 200 * i
             draw.text((x, 12), label, fill="white")
             sheet.paste(tile, (x + 72, 36), tile)
