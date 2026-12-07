@@ -6,6 +6,8 @@
 
 从上到下依次为金发猫耳少女、银花、芋团、霜弦。前两例用于对齐画风，后两例提供宽袖、尾巴、长发、双角和转身的参考。
 
+人形站姿采用 1∶1 头身比。头高从贴头的发顶量到下巴，身高从下巴下一行量到鞋底，角、兽耳和头饰不计入头高。见[霜弦站姿比例参考图](assets/head-body-1-to-1.png)。
+
 ## 使用方法
 
 1. 下载并解压 [box-pet-skill.zip](https://github.com/es4kir1n-sys/box-pet/raw/refs/heads/main/box-pet-skill.zip)，将里面的 box-pet 文件夹放进助手的技能目录。Codex 用户可放到 ~/.codex/skills/ 下。
